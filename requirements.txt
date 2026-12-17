@@ -1,0 +1,35 @@
+# IT Support Assistant - Python dependencies
+# Python 3.10 or newer.
+# Install:  pip install -r requirements.txt
+#
+# Standard library modules we also use (nothing to install):
+#   sqlite3, csv, json, logging, pathlib, uuid
+
+# ---- This project -----------------------------------------------------------
+-e .                           # installs our "app" package in editable mode
+
+# ---- Configuration ----------------------------------------------------------
+python-dotenv>=1.0,<2          # reads the .env file into environment variables
+
+# ---- Agent orchestration ----------------------------------------------------
+langgraph>=1.0,<2              # StateGraph: state, nodes, edges, conditional routing,
+                               # checkpointer (memory) and interrupt() (confirmation)
+langchain-core>=1.0,<2         # @tool decorator, messages, bind_tools (tool calling)
+pydantic>=2.7,<3               # input schemas for tools, validation
+
+# ---- LLM providers (chosen with LLM_PROVIDER in .env) -----------------------
+langchain-openai>=1.0,<2       # gpt-4o-mini
+langchain-ollama>=1.0,<2       # llama3.1:8b running locally in Ollama
+
+# ---- Knowledge base search --------------------------------------------------
+rank-bm25>=0.2.2,<0.3          # BM25 keyword ranking over the KB articles
+
+# ---- User interface ---------------------------------------------------------
+streamlit>=1.40,<2             # chat UI
+
+# ---- Dev API (api.py) -------------------------------------------------------
+fastapi>=0.115,<1              # endpoints + the /docs page to try them in the browser
+uvicorn>=0.30,<1               # runs the FastAPI app
+
+# ---- Testing ----------------------------------------------------------------
+pytest>=8,<9

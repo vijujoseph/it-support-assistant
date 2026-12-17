@@ -1,0 +1,11 @@
+employee_id,name,email,department,job_title,location,device,status
+EMP1001,Priya Sharma,priya.sharma@example.com,IT,IT Support Lead,London,Lenovo ThinkPad T14,active
+EMP1008,Daniel Okafor,daniel.okafor@example.com,Engineering,Software Engineer,Manchester,Dell XPS 15,active
+EMP1015,Maria Garcia,maria.garcia@example.com,HR,HR Business Partner,London,Dell Latitude 7440,active
+EMP1019,Wei Chen,wei.chen@example.com,Sales,Account Executive,Bangalore,HP EliteBook 840,active
+EMP1024,Alex Morgan,alex.morgan@example.com,Finance,Financial Analyst,London,Dell Latitude 7440,active
+EMP1027,Sam Patel,sam.patel@example.com,Marketing,Marketing Manager,Remote,MacBook Pro 14,active
+EMP1031,Fatima Khan,fatima.khan@example.com,Engineering,DevOps Engineer,Bangalore,Lenovo ThinkPad X1 Carbon,active
+EMP1036,Jordan Lee,jordan.lee@example.com,Finance,Accounts Payable Clerk,Manchester,HP EliteBook 840,active
+EMP1042,Elena Rossi,elena.rossi@example.com,Operations,Operations Analyst,Remote,Dell Latitude 7440,active
+EMP1050,Tom Becker,tom.becker@example.com,Sales,Sales Intern,London,HP ProBook 450,inactive

@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "it-support-assistant"
+version = "0.1.0"
+description = "Agentic IT support assistant (LangGraph + tool calling)"
+requires-python = ">=3.10"
+# dependencies are kept in requirements.txt
+
+[tool.setuptools.packages.find]
+include = ["app*"]          # only our package - not data/, tests/, scripts/
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]          # lets tests import `app` even before `pip install -e .`

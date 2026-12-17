@@ -1,0 +1,22 @@
+# secrets - never commit
+.env
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+
+# generated at runtime (rebuild with: python scripts/seed_data.py)
+data/it_support.db
+logs/
+
+# course material - not part of the project
+*.pdf
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store

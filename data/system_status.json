@@ -1,0 +1,53 @@
+{
+  "last_updated": "2026-12-17 09:45",
+  "services": [
+    {
+      "service": "VPN",
+      "status": "operational",
+      "message": "All VPN gateways are running normally.",
+      "incident_id": null,
+      "since": null,
+      "eta": null
+    },
+    {
+      "service": "Email",
+      "status": "degraded",
+      "message": "Some users see delays sending and receiving email.",
+      "incident_id": "MAJ-07",
+      "since": "2026-12-17 09:40",
+      "eta": "2026-12-17 13:00"
+    },
+    {
+      "service": "Wi-Fi",
+      "status": "operational",
+      "message": "Office Wi-Fi is running normally at all sites.",
+      "incident_id": null,
+      "since": null,
+      "eta": null
+    },
+    {
+      "service": "HR Portal",
+      "status": "maintenance",
+      "message": "Planned maintenance. The portal is read-only during this window.",
+      "incident_id": "CHG-112",
+      "since": "2026-12-17 08:00",
+      "eta": "2026-12-17 12:00"
+    },
+    {
+      "service": "Printing",
+      "status": "operational",
+      "message": "All office printers are online.",
+      "incident_id": null,
+      "since": null,
+      "eta": null
+    },
+    {
+      "service": "Single Sign-On",
+      "status": "operational",
+      "message": "Sign-in and MFA are working normally.",
+      "incident_id": null,
+      "since": null,
+      "eta": null
+    }
+  ]
+}

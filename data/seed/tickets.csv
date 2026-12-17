@@ -1,0 +1,15 @@
+ticket_id,employee_id,category,summary,description,priority,status,assigned_team,created_at,updated_at,resolution_notes
+INC-1030,EMP1008,software,IDE licence shows expired,"The IDE says the licence expired, although it was renewed last week.",Low,Resolved,Service Desk,2026-11-20 10:05,2026-11-21 14:30,Licence re-assigned from the licence portal.
+INC-1031,EMP1024,hardware,Laptop battery drains fast,Battery drops from 100% to 20% in about two hours on the Dell Latitude.,Medium,In Progress,Hardware Support,2026-12-10 09:15,2026-12-15 11:40,Replacement battery ordered; awaiting delivery.
+INC-1032,EMP1027,network_vpn,VPN disconnects every few minutes,The VPN drops every 5-10 minutes when working from home.,High,Open,Network Support,2026-12-14 08:50,2026-12-14 08:50,
+INC-1033,EMP1015,account_access,Locked out after password change,Account locked after changing the Windows password; cannot sign in on the laptop.,Medium,Resolved,Service Desk,2026-12-01 09:02,2026-12-01 09:45,Account unlocked and cached credentials cleared.
+INC-1034,EMP1019,email,Shared mailbox not visible in Outlook,"The Sales shared mailbox does not appear in Outlook, although access was granted.",Low,Open,Service Desk,2026-12-12 13:20,2026-12-12 13:20,
+INC-1035,EMP1024,email,Outlook not syncing,Inbox on the laptop stopped updating; webmail works fine.,Medium,Resolved,Service Desk,2026-11-28 16:10,2026-11-29 10:00,Outlook profile rebuilt.
+INC-1036,EMP1031,software,Docker Desktop install request,Needs Docker Desktop for container development work.,Low,In Progress,Service Desk,2026-12-11 11:30,2026-12-13 09:10,Waiting for manager approval.
+INC-1037,EMP1036,printer,Floor 2 printer shows offline,The floor 2 printer shows as offline for everyone in Finance.,Medium,Resolved,Service Desk,2026-12-05 10:40,2026-12-05 12:15,Printer re-added to the print server.
+INC-1038,EMP1042,network_vpn,Cannot connect to VPN from hotel Wi-Fi,VPN fails to connect from hotel Wi-Fi during a business trip.,Medium,Closed,Network Support,2026-11-15 19:30,2026-11-18 09:00,Hotel network blocked the VPN port; user switched to a mobile hotspot.
+INC-1039,EMP1008,hardware,External monitor flickering,The external monitor flickers when connected through the docking station.,Low,Open,Hardware Support,2026-12-15 15:05,2026-12-15 15:05,
+INC-1040,EMP1019,account_access,MFA prompt not received on new phone,No MFA prompts arrive after moving to a new phone.,High,Resolved,Service Desk,2026-12-09 08:20,2026-12-09 08:55,MFA re-registered on the new device.
+INC-1041,EMP1015,hardware,Laptop keys sticking,Several keys on the laptop keyboard stick or repeat.,Low,In Progress,Hardware Support,2026-12-08 14:00,2026-12-12 10:30,Engineer visit booked for 18 December.
+INC-1042,EMP1001,network_vpn,Office Wi-Fi slow on floor 3,Wi-Fi on floor 3 is very slow in the afternoons.,Medium,Open,Network Support,2026-12-16 13:45,2026-12-16 13:45,
+INC-1043,EMP1027,software,Acrobat crashes on startup,PDF reader crashes immediately after opening.,Medium,Open,Service Desk,2026-12-16 16:20,2026-12-16 16:20,
