@@ -19,8 +19,8 @@ def tools_used(result):
     return [e.name for e in result.tool_events]
 
 
-def test_brief_example_conversation(service):
-    # the example from the capstone brief
+def test_multi_turn_conversation(service):
+    # the multi-turn example: ask who they are, look them up, then check tickets
     r = service.send("t1", "I have a VPN issue")
     assert "employee ID" in r.answer
 

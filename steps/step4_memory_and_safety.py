@@ -1,6 +1,6 @@
 # Step 4 - memory across turns, and the safety checks.
 #
-#   1. The conversation from the brief: the agent remembers the employee ID between messages.
+#   1. A multi-turn conversation: the agent remembers the employee ID between messages.
 #   2. A ticket request: the graph pauses with the draft, we answer "cancel" (so nothing is saved).
 #   3. A duplicate: EMP1027 already has an open VPN ticket, so no new draft is offered.
 #   4. Someone else's data: once identified as EMP1024, asking for EMP1027's tickets is blocked.
@@ -16,7 +16,7 @@ from app.common.constants import ConfirmAction
 from app.common.logging_config import setup_logging
 
 CONVERSATIONS = {
-    "Memory (the brief's example)": ["I have a VPN issue", "EMP1024", "Yes"],
+    "Memory across turns": ["I have a VPN issue", "EMP1024", "Yes"],
     "Confirmation before creating a ticket": [
         "I'm EMP1024. The printer on floor 3 shows offline for everyone, please raise a ticket.",
     ],

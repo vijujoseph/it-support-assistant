@@ -1,7 +1,7 @@
 # A rule-based stand-in for the LLM (LLM_PROVIDER=mock).
 #
 # Lets the app run with no API key and no Ollama - e.g. for a quick check or
-# if an evaluator has neither. It picks tools with simple keyword rules and
+# if someone has neither. It picks tools with simple keyword rules and
 # writes answers from the tool results with fixed templates. It is NOT the
 # real agent: the reasoning comes from OpenAI / Ollama.
 
@@ -94,7 +94,7 @@ class MockLLM:
 
         # a service problem: check for an outage first (step 1 of the troubleshooting order)
         service = next((name for word, name in SERVICES.items() if word in low), None)
-        # (an unknown user reporting a problem is asked who they are first, like in the brief)
+        # (an unknown user reporting a problem is asked who they are first)
         reported = any(w in low for w in PROBLEM_WORDS) and emp and not low.startswith("how")
         if service and (any(w in low for w in OUTAGE_WORDS) or reported):
             return _call(ToolName.SYSTEM_STATUS, service=service)
