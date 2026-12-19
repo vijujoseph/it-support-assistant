@@ -1,10 +1,10 @@
 from pydantic import BaseModel, Field
 
-from app.common.constants import ConfirmAction
+from app.common.constants import MAX_MESSAGE_CHARS, ConfirmAction
 
 
 class ChatRequest(BaseModel):
-    message: str = Field(min_length=1, max_length=2000)
+    message: str = Field(min_length=1, max_length=MAX_MESSAGE_CHARS)
     thread_id: str | None = Field(None, description="Leave empty to start a new conversation")
 
 

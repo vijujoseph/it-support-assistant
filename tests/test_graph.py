@@ -316,3 +316,5 @@ def test_prompt_has_scope_rules_and_support_email():
 
     assert "can't help with or take action" in SYSTEM_PROMPT
     assert settings.support_email in SYSTEM_PROMPT
+    # grey areas get a ticket offer, not a refusal plus "contact the Service Desk"
+    assert "Grey areas" in SYSTEM_PROMPT and 'category "other"' in SYSTEM_PROMPT

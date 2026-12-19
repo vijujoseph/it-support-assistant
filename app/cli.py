@@ -14,7 +14,7 @@ import json
 import logging
 
 from app.agent.llm import describe_llm
-from app.agent.results import summarize_result
+from app.agent.results import cited_articles, summarize_result
 from app.agent.service import ChatService, new_thread_id
 from app.common.config import ConfigError, settings
 from app.common.constants import TOOL_LABELS, ConfirmAction, ToolName
@@ -34,6 +34,8 @@ def print_result(result, show_trace):
 
     if result.answer:
         print(f"\nAssistant: {result.answer}\n")
+        for a in cited_articles(result.answer, [(e.name, e.result) for e in result.tool_events]):
+            print(f"   Source: {a['id']} - {a['title']} ({a['source']})")
 
 
 def ask_confirmation(pending):

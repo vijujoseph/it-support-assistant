@@ -15,7 +15,7 @@ from datetime import datetime
 import streamlit as st
 
 from app.agent.llm import describe_llm
-from app.agent.results import summarize_result
+from app.agent.results import cited_articles, summarize_result
 from app.agent.service import ChatService, new_thread_id
 from app.common.config import ConfigError, settings
 from app.common.constants import SERVICE_STATUS_COLORS, TOOL_LABELS, ConfirmAction, ToolName
@@ -81,6 +81,17 @@ def show_tools(events):
             st.json(e["result"], expanded=False)
 
 
+def show_sources(msg):
+    articles = cited_articles(msg["content"], [(e["name"], e["result"]) for e in msg.get("tools") or []])
+    if not articles:
+        return
+    st.caption("📄 Sources")
+    for a in articles:
+        with st.expander(f"{a['id']} · {a['title']}"):
+            st.caption(f"File: `{a['source']}`")
+            st.markdown(a["content"])
+
+
 def show_service_status(events):
     # drawn from the System Status tool result, so the colours always match the real data
     checks = [e for e in events or [] if e["name"] == ToolName.SYSTEM_STATUS.value and e["ok"]]
@@ -101,6 +112,7 @@ def show_service_status(events):
 def draw_message(msg):
     with st.chat_message(msg["role"]):
         st.markdown(msg["content"])
+        show_sources(msg)
         show_service_status(msg.get("tools"))
         show_tools(msg.get("tools"))
 
@@ -234,8 +246,11 @@ with st.sidebar:
             st.error("Seeding failed - see logs/app.log")
 
 st.title("IT Support Assistant")
-st.caption("Ask an IT question, check a ticket or raise a new one. "
-           "Try employee ID EMP1024 or alex.morgan@example.com.")
+st.info(
+    "**For the demo** you can ask an IT question, check a ticket or raise a new one.  \n"
+    "Sign in with employee ID **`EMP1024`** or **`alex.morgan@example.com`** (Alex Morgan, Finance).",
+    icon="💡",
+)
 
 for msg in current()["history"]:
     draw_message(msg)

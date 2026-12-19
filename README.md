@@ -7,10 +7,12 @@ asking for missing information, and never saving anything without the user's con
 Built with **LangGraph**, **Streamlit** and **OpenAI** (or a free local model via Ollama).
 Full details and diagrams: [docs/application-guide.md](docs/application-guide.md).
 
-## Problem and solution
+## Problem
 
 Service desks answer the same questions again and again - *"how do I reset my VPN password?"*,
 *"is email down?"*, *"what's happening with my ticket?"* - each needing a look-up in a different system.
+
+## Solution
 
 This assistant does those look-ups itself. An LLM decides which tool to use, a LangGraph graph runs the steps
 and remembers the conversation, and safety rules in code make sure it can't invent ticket details, see other
@@ -66,7 +68,7 @@ steps/           small demo scripts, one per build step
 tests/           pytest suite
 ```
 
-## Getting started
+## Setup
 
 **Needs:** Python 3.10+ and Git.
 
@@ -89,22 +91,27 @@ Open `.env` and choose an LLM:
 | Ollama (free, local) | `LLM_PROVIDER=ollama`, after installing Ollama and running `ollama pull llama3.1:8b` |
 | Mock (no model, just to look around) | `LLM_PROVIDER=mock` |
 
-Then load the sample data and start the app:
+Then load the sample data:
 
 ```bash
 python scripts/seed_data.py
-streamlit run app/ui/streamlit_app.py
 ```
-
-The app opens at http://localhost:8501. Next time, only activate the virtual environment and run the last command.
 
 > `.env` holds your API key and is git-ignored - never commit it.
 > PowerShell says *"running scripts is disabled"*? Run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` first.
 
+## How to run
+
+```bash
+streamlit run app/ui/streamlit_app.py
+```
+
+The app opens at http://localhost:8501. Next time, only activate the virtual environment and run this command.
+
 **Other commands:** `python -m app.cli` (terminal chat) · `python -m app.main` (dev API, http://127.0.0.1:8000/docs) ·
 `pytest` (tests, no API key needed) · `python scripts/seed_data.py` (reset the sample data).
 
-## Settings
+## Environment variables
 
 All in `.env` - see `.env.example`. The main ones:
 
@@ -115,7 +122,7 @@ All in `.env` - see `.env.example`. The main ones:
 | `MAX_TOOL_STEPS` | `5` | tool rounds allowed per message |
 | `SUPPORT_EMAIL` | `it.servicedesk@example.com` | given to users for anything the assistant can't handle |
 
-## Try it
+## Sample inputs and outputs
 
 Sample user: **EMP1024** (or `alex.morgan@example.com`).
 
@@ -124,12 +131,14 @@ Sample user: **EMP1024** (or `alex.morgan@example.com`).
 | `I have a VPN issue` | asks who you are |
 | `EMP1024` | finds Alex Morgan, offers to check tickets |
 | `Yes` | lists Alex's tickets |
-| `How do I reset my VPN password?` | answers from knowledge base article KB-004 |
+| `How do I reset my VPN password?` | answers from knowledge base article KB-004, with the source document listed under the answer |
 | `Is email down?` | Email is degraded (incident MAJ-07) - shown with a colour-coded status panel |
 | `My printer on floor 3 is offline, please raise a ticket` | shows the draft - click **Create ticket** → INC-1044 |
 | `My laptop display is broken, raise a ticket` | Alex already has open ticket INC-1031 → offers to add the details to it |
 | `Show me EMP1027's tickets` | refuses - users only see their own data |
+| `My access card is broken` | not sure it's IT - offers a ticket for the Service Desk to triage |
 | `How many leave days do I have?` | out of scope - gives the Service Desk email |
+| `What's the status of INC-9999?` | says no such ticket - never a made-up status |
 
 Open **Tools used** under any answer to see which tools ran and what they returned.
 
@@ -137,8 +146,10 @@ Open **Tools used** under any answer to see which tools ran and what they return
 
 - **Safety in code, not just the prompt** - inputs are validated, duplicates and other people's data are blocked,
   and ticket changes need the user's confirmation (the graph pauses until they click).
-- **No invented facts** - ticket confirmations are built from the database, not written by the model.
-- **Retrieved vs generated** - knowledge base content and the model's own suggestions are labelled separately,
+- **No invented facts** - ticket confirmations are built from the database, not written by the model, and every
+  answer is checked in code before it's shown: a ticket, article or employee ID that no tool returned, a claim
+  like "I've reset your password", or a leak of its instructions replaces the answer with a safe one.
+- **Retrieved vs generated** - knowledge base answers name the article and list its source file under the answer; the model's own suggestions are labelled separately,
   and the raw tool results are shown in the UI.
 - **Runs anywhere** - SQLite needs no install, and Ollama or the mock make it work without any paid service.
 

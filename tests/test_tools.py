@@ -1,6 +1,8 @@
 import pytest
 
+from app.agent.results import cited_articles
 from app.agent.tools import TOOLS, TOOLS_BY_NAME, run_tool
+from app.common.config import PROJECT_ROOT
 from app.common.constants import Category, ErrorCode, ToolName
 
 KB = ToolName.KNOWLEDGE_SEARCH.value
@@ -56,6 +58,27 @@ def test_kb_ignores_weak_matches(test_db):
     result = run_tool(KB, {"query": "apply vacation from office portal"})
     assert article_ids(result) == []
     assert "ticket" in result["data"]["note"]
+
+
+def test_kb_articles_name_their_source_file(test_db):
+    article = run_tool(KB, {"query": "How do I reset my VPN password?"})["data"]["articles"][0]
+    assert article["source"] == "data/kb/KB-004-vpn-password-reset.md"
+    assert (PROJECT_ROOT / article["source"]).is_file()
+
+
+def test_cited_articles_only_lists_what_the_answer_used(test_db):
+    result = run_tool(KB, {"query": "How do I reset my VPN password?"})
+    assert len(article_ids(result)) > 1
+    answer = "**From the knowledge base: KB-004 - Reset your VPN password**\n1. Open the portal..."
+    cited = cited_articles(answer, [(KB, result)])
+    assert [a["id"] for a in cited] == ["KB-004"]
+    assert cited[0]["title"] and cited[0]["source"].endswith(".md")
+
+
+def test_cited_articles_ignores_ids_no_tool_returned(test_db):
+    # the model mentioning an article doesn't make it a source - it has to come from the search
+    assert cited_articles("See KB-009 for that.", []) == []
+    assert cited_articles("See KB-009.", [(KB, run_tool(KB, {"query": "printer offline"}))]) == []
 
 
 def test_kb_query_too_short(test_db):
@@ -175,6 +198,11 @@ def test_system_status_email_outage(test_db):
 
 def test_system_status_all(test_db):
     assert len(run_tool(STATUS, {})["data"]["services"]) == 6
+
+
+def test_system_status_tells_the_model_not_to_repeat_the_list(test_db):
+    # the UI draws the list, so the result asks the model to mention only the problems
+    assert "Don't list the services again" in run_tool(STATUS, {})["data"]["note"]
 
 
 def test_system_status_unknown_service(test_db):

@@ -14,7 +14,7 @@ from langgraph.types import Command
 
 from app.agent.graph import build_graph, new_turn
 from app.agent.state import log_prefix, turn_number
-from app.common.constants import ConfirmAction
+from app.common.constants import MAX_MESSAGE_CHARS, ConfirmAction
 
 log = logging.getLogger(__name__)
 
@@ -55,6 +55,13 @@ class ChatService:
         if self.pending_action(thread_id):
             log.info("%s - New message while a draft was waiting for confirmation, draft dropped", log_prefix(thread_id, turn))
         log.info("%s - User: %s", log_prefix(thread_id, turn), _one_line(text))
+
+        # very long pastes are refused before they reach the LLM (cost, and a common way to
+        # hide instructions in a wall of text)
+        if len(text) > MAX_MESSAGE_CHARS:
+            log.warning("%s - Message refused: %d characters", log_prefix(thread_id, turn), len(text))
+            return TurnResult(answer=f"That message is too long ({len(text)} characters). Please keep it under "
+                                     f"{MAX_MESSAGE_CHARS} characters and describe the problem briefly.")
 
         known = self.state(thread_id).get("employee_id")
         if employee_id and not known:

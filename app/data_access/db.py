@@ -14,7 +14,7 @@ from contextlib import contextmanager
 from datetime import datetime
 from functools import lru_cache
 
-from app.common.config import settings
+from app.common.config import PROJECT_ROOT, settings
 from app.common.constants import (
     DEFAULT_TEAM, OPEN_STATUSES, TEAM_BY_CATEGORY, Category, EmployeeStatus, Priority, Status,
 )
@@ -207,8 +207,17 @@ def load_kb_articles():
             "category": meta.get("category", ""),
             "tags": [t.strip() for t in meta.get("tags", "").split(",") if t.strip()],
             "body": body,
+            "source": _source_path(path),
         })
     return articles
+
+
+def _source_path(path):
+    # shown to users as the reference, e.g. data/kb/KB-004-vpn-password-reset.md
+    try:
+        return path.relative_to(PROJECT_ROOT).as_posix()
+    except ValueError:
+        return path.name
 
 
 # --- system status ---

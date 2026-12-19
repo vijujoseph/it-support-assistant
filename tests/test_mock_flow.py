@@ -4,8 +4,9 @@ import pytest
 
 from app.agent import nodes
 from app.agent.mock_llm import MockLLM
+from app.agent.results import cited_articles
 from app.agent.service import ChatService
-from app.common.constants import ConfirmAction, ToolName
+from app.common.constants import DEFAULT_TEAM, Category, ConfirmAction, ToolName
 from app.data_access import db
 
 
@@ -48,16 +49,47 @@ def test_raise_and_confirm_ticket(service):
     assert db.find_tickets(ticket_id="INC-1044")[0]["employee_id"] == "EMP1024"
 
 
+def test_grey_area_offers_a_ticket_for_the_service_desk(service):
+    # an access card might not be IT - offer a ticket for triage instead of refusing
+    from app.common.config import settings
+
+    service.send("t1", "I'm EMP1024")
+    r = service.send("t1", "My access card is broken")
+    assert r.pending_action is None  # only offered, nothing drafted yet
+    assert "raise a ticket" in r.answer
+    assert settings.support_email in r.answer
+
+    r = service.send("t1", "yes")
+    draft = r.pending_action["draft"]
+    # the mock files it by keyword ("access" -> account_access); either way it goes to the Service Desk
+    assert draft["category"] in (Category.OTHER.value, Category.ACCOUNT_ACCESS.value)
+    assert "access card" in draft["summary"].lower()
+
+    r = service.answer_confirmation("t1", ConfirmAction.CONFIRM)
+    assert db.find_tickets(ticket_id="INC-1044")[0]["assigned_team"] == DEFAULT_TEAM
+
+
 def test_knowledge_question(service):
     r = service.send("t1", "How do I reset my VPN password?")
     assert tools_used(r) == [ToolName.KNOWLEDGE_SEARCH.value]
     assert "KB-004" in r.answer
+    cited = cited_articles(r.answer, [(e.name, e.result) for e in r.tool_events])
+    # the article used comes first; KB-001 is listed too because KB-004 says "see KB-001"
+    assert cited[0]["source"] == "data/kb/KB-004-vpn-password-reset.md"
 
 
 def test_outage_check(service):
     r = service.send("t1", "Is email down?")
     assert tools_used(r) == [ToolName.SYSTEM_STATUS.value]
     assert "MAJ-07" in r.answer
+
+
+def test_status_answer_only_mentions_problems(service):
+    # the UI shows every service with a badge, so the text shouldn't repeat the working ones
+    r = service.send("t1", "What's the status of all services?")
+    assert tools_used(r) == [ToolName.SYSTEM_STATUS.value]
+    assert "Email" in r.answer and "HR Portal" in r.answer
+    assert "VPN" not in r.answer and "Printing" not in r.answer
 
 
 def test_duplicate_ticket(service):

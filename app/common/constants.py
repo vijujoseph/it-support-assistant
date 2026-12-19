@@ -64,7 +64,10 @@ class LLMProvider(str, Enum):
 
 EMPLOYEE_ID_PATTERN = r"^EMP\d{4}$"   # EMP1024
 TICKET_ID_PATTERN = r"^INC-\d+$"      # INC-1044
+KB_ID_PATTERN = r"^KB-\d{3}$"          # KB-004
 EMAIL_PATTERN = r"^[^@\s]+@[^@\s]+\.[a-z]{2,}$"   # alex.morgan@example.com
+
+MAX_MESSAGE_CHARS = 2000   # longer user messages are refused before they reach the LLM
 
 
 class ToolName(str, Enum):

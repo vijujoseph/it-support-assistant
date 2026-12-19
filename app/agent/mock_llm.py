@@ -12,7 +12,7 @@ import uuid
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 
 from app.common.config import settings
-from app.common.constants import Category, ErrorCode, ToolName
+from app.common.constants import SERVICE_OPERATIONAL, Category, ErrorCode, ToolName
 
 EMP_RE = re.compile(r"\bEMP\d{4}\b", re.IGNORECASE)
 TICKET_RE = re.compile(r"\bINC-\d+\b", re.IGNORECASE)
@@ -20,6 +20,7 @@ EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
 
 ASK_FOR_TICKETS = "Would you like me to check your existing tickets?"
 ASK_TO_ADD_NOTE = "Would you like me to add these details to it?"
+ASK_TO_RAISE = "Would you like me to raise a ticket for the Service Desk to look at?"
 
 TICKET_WORDS = ("raise a ticket", "create a ticket", "open a ticket", "log a ticket", "raise ticket",
                 "create ticket", "raise one", "create one", "new ticket")
@@ -50,7 +51,8 @@ class MockLLM:
     def invoke(self, messages):
         last = messages[-1]
         if isinstance(last, ToolMessage):
-            return AIMessage(_summarise(_trailing_tool_messages(messages)))
+            user_text = next(m.content for m in reversed(messages) if isinstance(m, HumanMessage))
+            return AIMessage(_summarise(_trailing_tool_messages(messages), user_text))
         return self._decide(messages)
 
     # --- choosing what to do with a user message ---
@@ -72,13 +74,20 @@ class MockLLM:
         if TICKET_RE.search(text):
             return _call(ToolName.TICKET_LOOKUP, ticket_id=TICKET_RE.search(text)[0].upper())
 
-        if any(w in low for w in TICKET_WORDS):
+        # "yes" to the grey-area offer counts as asking for a ticket
+        wants_ticket = any(w in low for w in TICKET_WORDS) or (
+            ASK_TO_RAISE in previous_ai and low.rstrip(".!") in YES_WORDS)
+        if wants_ticket:
             if not emp:
                 return AIMessage("I can raise a ticket for you. What is your employee ID (e.g. EMP1024) or work email?")
             return _call(ToolName.CREATE_TICKET, **_ticket_draft(messages, emp))
 
         if low.rstrip(".!") in YES_WORDS and ASK_FOR_TICKETS in previous_ai and emp:
             return _call(ToolName.TICKET_LOOKUP, employee_id=emp)
+
+        # "status of all services" / "are any systems down?"
+        if "status" in low and ("all" in low or "services" in low or "systems" in low):
+            return _call(ToolName.SYSTEM_STATUS)
 
         if any(w in low for w in STATUS_WORDS):
             if not emp:
@@ -130,7 +139,9 @@ def _ticket_draft(messages, employee_id):
     user_texts = [m.content for m in messages if isinstance(m, HumanMessage)]
     problem = user_texts[-1]
     if not _category(problem):
-        problem = next((t for t in reversed(user_texts) if _category(t)), problem)
+        # e.g. "yes" or "raise a ticket": use the earlier message that described the problem
+        problem = (next((t for t in reversed(user_texts) if _category(t)), None)
+                   or next((t for t in reversed(user_texts[:-1]) if _is_problem(t)), problem))
     category = _category(problem) or Category.OTHER
 
     # first sentence of what they said, minus "I'm EMP1024" and "please raise a ticket"
@@ -140,6 +151,10 @@ def _ticket_draft(messages, employee_id):
     if len(summary) < 10:
         summary = f"{category.value.replace('_', ' ').title()} issue reported by user"
     return {"employee_id": employee_id, "category": category.value, "summary": summary[:120], "description": problem}
+
+
+def _is_problem(text):
+    return any(w in text.lower() for w in PROBLEM_WORDS)
 
 
 def _trailing_tool_messages(messages):
@@ -153,11 +168,11 @@ def _trailing_tool_messages(messages):
 
 # --- writing an answer from tool results ---
 
-def _summarise(tool_messages):
-    return "\n\n".join(_summarise_one(m.name, json.loads(m.content)) for m in tool_messages)
+def _summarise(tool_messages, user_text=""):
+    return "\n\n".join(_summarise_one(m.name, json.loads(m.content), user_text) for m in tool_messages)
 
 
-def _summarise_one(name, result):
+def _summarise_one(name, result, user_text=""):
     if not result["ok"]:
         if result.get("error_code") == ErrorCode.DUPLICATE_TICKET.value:
             t = result["data"]
@@ -176,21 +191,29 @@ def _summarise_one(name, result):
         return "Here are your tickets:\n" + "\n".join(lines)
 
     if name == ToolName.KNOWLEDGE_SEARCH.value:
+        if not data["articles"] and _is_problem(user_text):
+            # something is broken but we have no article - might not be IT, so offer a ticket for triage
+            return (f"I'm not sure this is something IT handles, and I don't have an article for it. "
+                    f"{ASK_TO_RAISE} They can pass it to the right team. Or contact {settings.support_email}.")
         if not data["articles"]:
             # nothing matched - either out of scope or something we can't answer: say so, don't guess
             return (f"Sorry, I can't help with or take action on that. I handle IT support (devices, accounts, "
                     f"VPN, email, printers, software and IT tickets). For anything else, please contact "
                     f"{settings.support_email}. If it is an IT problem, tell me more and I can raise a ticket.")
         a = data["articles"][0]
-        return f"From the knowledge base ({a['id']} - {a['title']}):\n\n{a['content']}"
+        return f"**From the knowledge base: {a['id']} - {a['title']}**\n\n{a['content']}"
 
     if name == ToolName.SYSTEM_STATUS.value:
+        # the full list is drawn by the app, so only mention what's wrong
+        problems = [s for s in data["services"] if s["status"] != SERVICE_OPERATIONAL]
+        if not problems:
+            return "Everything is running normally."
         lines = []
-        for s in data["services"]:
-            line = f"- **{s['service']}**: {s['status']} - {s['message']}"
+        for s in problems:
+            line = f"- **{s['service']}** is {s['status']}: {s['message']}"
             if s.get("incident_id"):
                 line += f" (incident {s['incident_id']}, expected fix {s['eta']})"
             lines.append(line)
-        return "Current status:\n" + "\n".join(lines)
+        return "Here's what isn't running normally:\n" + "\n".join(lines)
 
     return json.dumps(data)

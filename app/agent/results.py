@@ -26,6 +26,22 @@ def describe_validation_error(e):
     return "; ".join(f"{'.'.join(map(str, err['loc'])) or 'input'}: {err['msg']}" for err in e.errors())
 
 
+def cited_articles(answer, tool_calls):
+    """KB articles the answer refers to by ID, taken from the knowledge_search results.
+
+    tool_calls is a list of (tool name, result) pairs. Built from the tool data, not
+    from the LLM's text, so the title and file shown are always the real ones.
+    """
+    found = {}
+    for name, result in tool_calls:
+        if name != ToolName.KNOWLEDGE_SEARCH.value or not result.get("ok"):
+            continue
+        for a in result["data"]["articles"]:
+            if a["id"] in (answer or "") and a["id"] not in found:
+                found[a["id"]] = a
+    return list(found.values())
+
+
 def summarize_result(tool_name, result):
     """One line for the log / UI, e.g. 'found KB-004, KB-001' or 'failed - DUPLICATE_TICKET: ...'."""
     data = result.get("data")

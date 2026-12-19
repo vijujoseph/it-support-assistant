@@ -10,6 +10,7 @@ from langchain_core.runnables import RunnableConfig
 from langgraph.types import interrupt
 from pydantic import ValidationError
 
+from app.agent.answer_check import find_problems, safe_answer
 from app.agent.guards import check_ticket_draft, check_ticket_note, scope_to_user
 from app.agent.llm import get_llm
 from app.agent.prompts import SYSTEM_PROMPT, current_user_section
@@ -52,14 +53,31 @@ def _tool_message(call, result):
     return ToolMessage(content=json.dumps(result, default=str), tool_call_id=call["id"], name=call["name"])
 
 
-def agent_node(state):
+def agent_node(state, config: RunnableConfig):
     """Ask the LLM what to do next: answer, or call one or more tools."""
     employee_id = state.get("employee_id")
     employee = db.get_employee(employee_id) if employee_id else None
     system = f"{current_user_section(employee)}\n\n{SYSTEM_PROMPT}"
 
     reply = get_agent_llm().invoke([SystemMessage(system), *state["messages"]])
+    if reply.tool_calls:
+        return {"messages": [reply]}
+
+    # a final answer: make sure it's built on what the tools returned
+    known = "\n".join([system, *(_text(m) for m in state["messages"])])
+    problems = find_problems(_text(reply), known, SYSTEM_PROMPT)
+    if problems:
+        log.warning("%s - Answer blocked (%s): %s", _prefix(state, config), "; ".join(problems), _text(reply)[:200])
+        reply = AIMessage(safe_answer())
     return {"messages": [reply]}
+
+
+def _text(message):
+    # content is usually a string, but some models return a list of parts
+    content = message.content
+    if isinstance(content, list):
+        return " ".join(p.get("text", "") if isinstance(p, dict) else str(p) for p in content)
+    return content or ""
 
 
 def tools_node(state, config: RunnableConfig):

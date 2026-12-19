@@ -158,7 +158,7 @@ erDiagram
 
 ## 8. Running it
 
-First time? The README's [Getting started](../README.md#getting-started-first-time) section walks through
+First time? The README's [Setup](../README.md#setup) section walks through
 cloning, installing and running, step by step. In short:
 
 ```bash

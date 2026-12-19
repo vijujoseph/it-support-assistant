@@ -32,6 +32,10 @@ from app.schemas.tools import (
 
 log = logging.getLogger(__name__)
 
+STATUS_NOTE = ("The app already shows the user this full list with coloured status badges. Don't list the "
+               "services again: in one or two sentences mention only the ones that aren't operational and "
+               "how that affects the user, or say that everything is running normally.")
+
 
 def _value(x):
     return x.value if isinstance(x, Enum) else x
@@ -51,7 +55,8 @@ def knowledge_search(query):
                     "user is, check their existing tickets for this problem, then offer to raise a ticket.",
         })
     return ok_result({"articles": [
-        {"id": a["id"], "title": a["title"], "score": a["score"], "content": a["body"]} for a in articles
+        {"id": a["id"], "title": a["title"], "source": a["source"], "score": a["score"], "content": a["body"]}
+        for a in articles
     ]})
 
 
@@ -115,7 +120,8 @@ def system_status(service=None):
     if service and not status["services"]:
         known = [s["service"] for s in db.get_system_status()["services"]]
         return error_result(ErrorCode.NOT_FOUND, f"No service called '{service}'. Known services: {', '.join(known)}")
-    return ok_result(status)
+    # the app draws this list for the user with coloured badges, so the reply shouldn't repeat it
+    return ok_result({**status, "note": STATUS_NOTE})
 
 
 TOOLS = [knowledge_search, ticket_lookup, create_ticket, add_ticket_note, employee_lookup, system_status]
