@@ -5,6 +5,8 @@ checks for outages, looks up tickets and raises or updates tickets - choosing th
 asking for missing information, and never saving anything without the user's confirmation.
 
 Built with **LangGraph**, **Streamlit** and **OpenAI** (or a free local model via Ollama).
+
+**▶ Demo video:** [watch on Google Drive](https://drive.google.com/file/d/1UIJP_2PR4Ol1_XpNFV8MXiA4p_NtuN7M/view?usp=sharing)  
 Full details and diagrams: [docs/application-guide.md](docs/application-guide.md).
 
 ## Problem
@@ -141,6 +143,10 @@ Sample user: **EMP1024** (or `alex.morgan@example.com`).
 | `What's the status of INC-9999?` | says no such ticket - never a made-up status |
 
 Open **Tools used** under any answer to see which tools ran and what they returned.
+
+## Demo
+
+[▶ Watch the demo video](https://drive.google.com/file/d/1UIJP_2PR4Ol1_XpNFV8MXiA4p_NtuN7M/view?usp=sharing) - the conversations above, run in the Streamlit app.
 
 ## Design decisions
 
