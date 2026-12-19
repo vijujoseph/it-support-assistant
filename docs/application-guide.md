@@ -117,7 +117,11 @@ model gets it wrong.
 | Bad input is caught | Pydantic checks every tool input (ID format, category, summary length...) |
 | Tool failures don't break the chat | Errors come back as messages the agent explains |
 | Knowledge base vs the model's own advice | Shown under separate headings; raw tool data in the *Tools used* panel |
+| Every answer is checked before it's shown | `answer_check.py`: an INC / KB / EMP ID no tool returned, a claim like "I've reset your password", or leaked instructions replaces the answer with a safe one and logs why |
+| Knowledge base answers cite their source | Article ID and title in the heading; the app lists the source file under the answer, built from the search result |
 | Out of scope or unsure | Says it can't help with that and gives the Service Desk email (`SUPPORT_EMAIL`) |
+| Grey areas (access cards, desk phones...) | Offers a ticket with category `other` for the Service Desk to triage, instead of refusing |
+| Very long messages | Over 2,000 characters is refused before reaching the model |
 
 ## 7. Data
 
