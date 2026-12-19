@@ -241,6 +241,19 @@ def test_ticket_id_lookup_is_limited_to_own_tickets(chat):
     assert event.result["error_code"] == ErrorCode.NOT_FOUND.value  # but scoped to EMP1024
 
 
+def test_own_ticket_by_id_returns_its_details(chat):
+    llm = ScriptedLLM(
+        tool_call(ToolName.TICKET_LOOKUP, ticket_id="INC-1031"),  # Alex's own ticket
+        AIMessage("INC-1031: Laptop battery drains fast - In Progress."),
+    )
+    result = chat(llm).send("t1", "Show me the ticket INC-1031", employee_id="EMP1024")
+
+    ticket = result.tool_events[0].result["data"]["tickets"][0]
+    assert ticket["ticket_id"] == "INC-1031"
+    assert ticket["description"] and ticket["resolution_notes"]  # full details, not a summary
+    assert "INC-1031" in result.answer
+
+
 def test_identity_carries_into_a_new_conversation(chat):
     llm = ScriptedLLM(
         tool_call(ToolName.EMPLOYEE_LOOKUP, employee_id="EMP1024"),
@@ -318,3 +331,5 @@ def test_prompt_has_scope_rules_and_support_email():
     assert settings.support_email in SYSTEM_PROMPT
     # grey areas get a ticket offer, not a refusal plus "contact the Service Desk"
     assert "Grey areas" in SYSTEM_PROMPT and 'category "other"' in SYSTEM_PROMPT
+    # a ticket ID is looked up, not refused - the tool decides whether it's theirs
+    assert "Never refuse to\n  look up a ticket without calling the tool first" in SYSTEM_PROMPT
